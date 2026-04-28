@@ -1,0 +1,18 @@
+{
+  "name": "task-management-api",
+  "version": "1.0.0",
+  "description": "Task Management API with Node.js + Express",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node src/index.js"
+  },
+  "keywords": ["express", "api", "task-management"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "joi": "^17.11.0",
+    "uuid": "^9.0.1"
+  }
+}

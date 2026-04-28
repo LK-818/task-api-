@@ -1,67 +1,81 @@
 const TaskService = require('../services/taskService');
 const { ApiResponse, sendResponse } = require('../utils/response');
+const asyncHandler = require('../middleware/asyncHandler');
+const { ValidationError } = require('../utils/errorTypes');
 
 class TaskController {
-  static async createTask(req, res, next) {
-    try {
-      const taskData = req.body;
-      const task = await TaskService.createTask(taskData);
-      const response = ApiResponse.created(task, '任务创建成功');
-      sendResponse(res, response);
-    } catch (error) {
-      next(error);
+  static createTask = asyncHandler(async (req, res) => {
+    const taskData = req.body;
+    
+    if (!taskData || Object.keys(taskData).length === 0) {
+      throw new ValidationError('请求体不能为空');
     }
-  }
+    
+    if (!taskData.title || taskData.title.trim() === '') {
+      throw new ValidationError('标题不能为空');
+    }
+    
+    const task = await TaskService.createTask(taskData);
+    const response = ApiResponse.created(task, '任务创建成功');
+    sendResponse(res, response);
+  });
 
-  static async getTasks(req, res, next) {
-    try {
-      const filters = {
-        status: req.query.status,
-        page: parseInt(req.query.page) || 1,
-        limit: parseInt(req.query.limit) || 10
-      };
-      
-      const result = await TaskService.getTasks(filters);
-      const response = ApiResponse.success(result, '任务列表获取成功');
-      sendResponse(res, response);
-    } catch (error) {
-      next(error);
-    }
-  }
+  static getTasks = asyncHandler(async (req, res) => {
+    const filters = {
+      status: req.query.status,
+      page: req.query.page ? parseInt(req.query.page) : 1,
+      limit: req.query.limit ? parseInt(req.query.limit) : 10
+    };
+    
+    const result = await TaskService.getTasks(filters);
+    const response = ApiResponse.success(result, '任务列表获取成功');
+    sendResponse(res, response);
+  });
 
-  static async getTaskById(req, res, next) {
-    try {
-      const { id } = req.params;
-      const task = await TaskService.getTaskById(id);
-      const response = ApiResponse.success(task, '任务获取成功');
-      sendResponse(res, response);
-    } catch (error) {
-      next(error);
+  static getTaskById = asyncHandler(async (req, res) => {
+    const { id } = req.params;
+    
+    if (!id || id.trim() === '') {
+      throw new ValidationError('任务ID不能为空');
     }
-  }
+    
+    const task = await TaskService.getTaskById(id);
+    const response = ApiResponse.success(task, '任务获取成功');
+    sendResponse(res, response);
+  });
 
-  static async updateTask(req, res, next) {
-    try {
-      const { id } = req.params;
-      const updateData = req.body;
-      const task = await TaskService.updateTask(id, updateData);
-      const response = ApiResponse.success(task, '任务更新成功');
-      sendResponse(res, response);
-    } catch (error) {
-      next(error);
+  static updateTask = asyncHandler(async (req, res) => {
+    const { id } = req.params;
+    const updateData = req.body;
+    
+    if (!id || id.trim() === '') {
+      throw new ValidationError('任务ID不能为空');
     }
-  }
+    
+    if (!updateData || Object.keys(updateData).length === 0) {
+      throw new ValidationError('更新数据不能为空');
+    }
+    
+    if (updateData.title !== undefined && (updateData.title === null || updateData.title.trim() === '')) {
+      throw new ValidationError('标题不能为空');
+    }
+    
+    const task = await TaskService.updateTask(id, updateData);
+    const response = ApiResponse.success(task, '任务更新成功');
+    sendResponse(res, response);
+  });
 
-  static async deleteTask(req, res, next) {
-    try {
-      const { id } = req.params;
-      const task = await TaskService.deleteTask(id);
-      const response = ApiResponse.success(task, '任务删除成功');
-      sendResponse(res, response);
-    } catch (error) {
-      next(error);
+  static deleteTask = asyncHandler(async (req, res) => {
+    const { id } = req.params;
+    
+    if (!id || id.trim() === '') {
+      throw new ValidationError('任务ID不能为空');
     }
-  }
+    
+    const task = await TaskService.deleteTask(id);
+    const response = ApiResponse.success(task, '任务删除成功');
+    sendResponse(res, response);
+  });
 }
 
 module.exports = TaskController;
